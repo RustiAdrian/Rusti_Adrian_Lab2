@@ -1,0 +1,28 @@
+﻿@page
+@model Rusti_Adrian_Lab2.Pages.Members.IndexModel
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<
+
+<table class="table">
+    
+    <tbody>
+        @foreach (var item in Model.Member)
+        {
+            <tr>
+                
+                <td>
+                    <a asp-page="./Edit" asp-route-id="@item.ID">Edit</a> |
+                    <a asp-page="./Details" asp-route-id="@item.ID">Details</a>
+                    
+                    
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
