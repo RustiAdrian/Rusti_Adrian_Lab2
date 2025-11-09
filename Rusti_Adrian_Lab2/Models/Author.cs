@@ -12,6 +12,9 @@ namespace Rusti_Adrian_Lab2.Models
         [Display(Name = "Last Name")]
         public string? LastName { get; set; }
 
+        public string FullName => $"{FirstName} {LastName}";
+
+
         public ICollection<Book>? Books { get; set; }
     }
 }

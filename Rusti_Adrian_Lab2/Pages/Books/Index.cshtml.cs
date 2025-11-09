@@ -2,6 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using Rusti_Adrian_Lab2.Data;
 using Rusti_Adrian_Lab2.Models;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Collections.Generic;
 
 namespace Rusti_Adrian_Lab2.Pages.Books
 {
@@ -14,28 +17,49 @@ namespace Rusti_Adrian_Lab2.Pages.Books
             _context = context;
         }
 
-        public IList<Book> Book { get; set; } = null!;
-        public BookData BookD { get; set; } = null!;
-        public int BookID { get; set; }
+        public IList<Book> Book { get; set; } = default!;
 
-        public async Task OnGetAsync(int? id)
+        public string TitleSort { get; set; } = "";
+        public string AuthorSort { get; set; } = "";
+        public string CurrentFilter { get; set; } = "";
+
+        public async Task OnGetAsync(string sortOrder, string searchString)
         {
-            BookD = new BookData();
+            TitleSort = string.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+            AuthorSort = sortOrder == "Author" ? "author_desc" : "Author";
+            CurrentFilter = searchString;
 
-            BookD.Books = await _context.Book
-                .Include(b => b.Publisher)
-                .Include(b => b.Author)
-                .Include(b => b.BookCategories!)
-                .ThenInclude(bc => bc.Category)
-                .ToListAsync();
+            IQueryable<Book> booksIQ = from b in _context.Book
+                                       select b;
 
-            if (id != null)
+            if (!string.IsNullOrEmpty(searchString))
             {
-                BookID = id.Value;
-                Book book = BookD.Books
-                    .Where(i => i.ID == id.Value).Single();
-                BookD.Categories = book.BookCategories?.Select(s => s.Category) ?? new List<Category>();
+                booksIQ = booksIQ.Where(s => s.Title.Contains(searchString)
+                                           || s.Author.FirstName.Contains(searchString)
+                                           || s.Author.LastName.Contains(searchString));
             }
+
+            switch (sortOrder)
+            {
+                case "title_desc":
+                    booksIQ = booksIQ.OrderByDescending(s => s.Title);
+                    break;
+                case "Author":
+                    booksIQ = booksIQ.OrderBy(s => s.Author.LastName);
+                    break;
+                case "author_desc":
+                    booksIQ = booksIQ.OrderByDescending(s => s.Author.LastName);
+                    break;
+                default:
+                    booksIQ = booksIQ.OrderBy(s => s.Title);
+                    break;
+            }
+
+            Book = await booksIQ
+                .Include(b => b.Author)
+                .Include(b => b.Publisher)
+                .AsNoTracking()
+                .ToListAsync();
         }
     }
 }
