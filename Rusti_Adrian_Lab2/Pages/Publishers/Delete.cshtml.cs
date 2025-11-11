@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -10,17 +7,18 @@ using Rusti_Adrian_Lab2.Models;
 
 namespace Rusti_Adrian_Lab2.Pages.Publishers
 {
+    [Authorize(Roles = "Admin")]
     public class DeleteModel : PageModel
     {
-        private readonly Rusti_Adrian_Lab2.Data.Rusti_Adrian_Lab2Context _context;
+        private readonly Rusti_Adrian_Lab2Context _context;
 
-        public DeleteModel(Rusti_Adrian_Lab2.Data.Rusti_Adrian_Lab2Context context)
+        public DeleteModel(Rusti_Adrian_Lab2Context context)
         {
             _context = context;
         }
 
         [BindProperty]
-        public Publisher Publisher { get; set; } = default!;
+        public Publisher Publisher { get; set; }
 
         public async Task<IActionResult> OnGetAsync(int? id)
         {
@@ -29,15 +27,11 @@ namespace Rusti_Adrian_Lab2.Pages.Publishers
                 return NotFound();
             }
 
-            var publisher = await _context.Publisher.FirstOrDefaultAsync(m => m.ID == id);
+            Publisher = await _context.Publisher.FirstOrDefaultAsync(m => m.ID == id);
 
-            if (publisher == null)
+            if (Publisher == null)
             {
                 return NotFound();
-            }
-            else
-            {
-                Publisher = publisher;
             }
             return Page();
         }
@@ -49,10 +43,10 @@ namespace Rusti_Adrian_Lab2.Pages.Publishers
                 return NotFound();
             }
 
-            var publisher = await _context.Publisher.FindAsync(id);
-            if (publisher != null)
+            Publisher = await _context.Publisher.FindAsync(id);
+
+            if (Publisher != null)
             {
-                Publisher = publisher;
                 _context.Publisher.Remove(Publisher);
                 await _context.SaveChangesAsync();
             }

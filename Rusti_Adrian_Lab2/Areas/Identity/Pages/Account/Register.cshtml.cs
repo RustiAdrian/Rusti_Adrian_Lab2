@@ -86,7 +86,6 @@ namespace Rusti_Adrian_Lab2.Areas.Identity.Pages.Account
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
                 var result = await _userManager.CreateAsync(user, Input.Password);
 
-                // ADAUGĂ MEMBRU ÎN BAZA DE DATE
                 Member.Email = Input.Email;
                 _context.Member.Add(Member);
                 await _context.SaveChangesAsync();
@@ -94,6 +93,8 @@ namespace Rusti_Adrian_Lab2.Areas.Identity.Pages.Account
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User created a new account with password.");
+
+                    var role = await _userManager.AddToRoleAsync(user, "User");
 
                     var userId = await _userManager.GetUserIdAsync(user);
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
